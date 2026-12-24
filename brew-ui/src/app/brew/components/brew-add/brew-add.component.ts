@@ -100,18 +100,18 @@ export class BrewAddComponent implements OnInit {
   saveBrew(saveIt: string): void {
     if (saveIt === 'yes' && this.brewForm.dirty && this.brewForm.valid) {
       if (this.selectedRecipe) {
-        const intialBrew = new CandidateBrew();
-        intialBrew.recipeId = this.selectedRecipe.id;
-        intialBrew.recipeName = this.selectedRecipe.name;
-        intialBrew.brewDate = this.brewDate.value;
-        intialBrew.estimatedPreboilGravity = this.estimatedPreboilGravity.value;
-        intialBrew.estimatedOriginalGravity = this.estimatedOriginalGravity.value;
-        intialBrew.estimatedFinalGravity = this.estimatedFinalGravity.value;
-        intialBrew.estimatedBottleVolume = this.estimatedBottleVolume.value;
-        intialBrew.estimatedFermentVolume = this.estimatedFermentVolume.value;
+        const initialBrew = new CandidateBrew();
+        initialBrew.recipeId = this.selectedRecipe.id;
+        initialBrew.recipeName = this.selectedRecipe.name;
+        initialBrew.brewDate = this.brewDate.value;
+        initialBrew.estimatedPreboilGravity = this.estimatedPreboilGravity.value;
+        initialBrew.estimatedOriginalGravity = this.estimatedOriginalGravity.value;
+        initialBrew.estimatedFinalGravity = this.estimatedFinalGravity.value;
+        initialBrew.estimatedBottleVolume = this.estimatedBottleVolume.value;
+        initialBrew.estimatedFermentVolume = this.estimatedFermentVolume.value;
 
         const createBrew: CreateBrew = {
-          brew: intialBrew,
+          brew: initialBrew,
           recipe: this.selectedRecipe
         };
 
