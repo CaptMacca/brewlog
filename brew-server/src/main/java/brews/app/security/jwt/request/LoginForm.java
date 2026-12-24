@@ -3,6 +3,9 @@ package brews.app.security.jwt.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Represents a login form containing the username and password for authentication.
+ */
 public class LoginForm {
     @NotBlank
     @Size(min=3, max = 60)

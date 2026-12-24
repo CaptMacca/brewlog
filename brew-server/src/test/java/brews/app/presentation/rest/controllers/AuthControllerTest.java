@@ -2,20 +2,19 @@ package brews.app.presentation.rest.controllers;
 
 import brews.SecurityTestConfig;
 import brews.app.config.LocalJwtConfig;
+import brews.app.security.UserDetailsServiceImpl;
 import brews.app.security.jwt.JwtProvider;
 import brews.app.security.jwt.request.LoginForm;
 import brews.domain.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.catalina.security.SecurityConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,6 +27,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
@@ -44,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {SecurityConfig.class, AuthController.class, AuthenticationManager.class, JwtProvider.class, LocalJwtConfig.class})
+@ContextConfiguration(classes = {AuthController.class, AuthenticationManager.class, JwtProvider.class, LocalJwtConfig.class})
 @Import(SecurityTestConfig.class)
 @WebMvcTest(controllers = {AuthController.class})
 @WebAppConfiguration
@@ -57,10 +57,10 @@ class AuthControllerTest {
 
     AuthController authController;
 
-    @MockBean
+    @MockitoBean
     AuthenticationManager authenticationManager;
 
-    @MockBean
+    @MockitoBean
     JwtProvider jwtProvider;
 
     @Autowired
@@ -78,6 +78,10 @@ class AuthControllerTest {
         public AuthenticationManager authenticationManager() throws Exception{
             return webApplicationContext.getBean(AuthenticationConfiguration.class)
                                         .getAuthenticationManager();
+        }
+
+        UserDetailsService userDetailsService() {
+            return webApplicationContext.getBean(UserDetailsServiceImpl.class);
         }
     }
 

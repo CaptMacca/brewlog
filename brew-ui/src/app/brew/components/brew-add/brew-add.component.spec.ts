@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 
 import { BrewAddComponent } from '@app/brew/components/brew-add/brew-add.component';
-import { render, RenderResult, screen, within } from '@testing-library/angular';
+import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
 import { Location } from '@angular/common';
 import { DebugElement } from '@angular/core';
 import { BrewService } from '@app/brew/services/brew.service';
 import { NgxsModule, Store } from '@ngxs/store';
 import { mockAuthService, MockAuthState, mockRecipes, MockRecipeState } from '@app/recipe/spec/mock.recipe.components';
-import { MockBrewService, MockBrewState } from '@app/brew/spec/mock.brews.components';
+import { mockBrew, MockBrewService, MockBrewState } from '@app/brew/spec/mock.brews.components';
 import { UiModule } from '@app/common/ui/ui.module';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -21,8 +22,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { IntialEstimatesComponent } from '@app/brew/components/brew-add/subcomponents/initial-estimates/intial-estimates.component';
 import { SummaryComponent } from '@app/brew/components/brew-add/subcomponents/summary/summary.component';
 import { SelectRecipeComponent } from '@app/recipe/components/select-recipe/select-recipe.component';
-import userEvent from '@testing-library/user-event';
 import { en_US, NZ_I18N } from 'ng-zorro-antd/i18n';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { of } from 'rxjs';
 
 describe('BrewAddComponent', () => {
   let component: RenderResult<BrewAddComponent>
@@ -91,27 +93,54 @@ describe('BrewAddComponent', () => {
     brewService = TestBed.inject(BrewService)
   })
 
+  const inputValues = {
+    brewDate: '26/06/2021',
+    estPreBoilGravity: '1040',
+    estOriginalGravity: '1052',
+    estFinalGravity: '1012',
+    estFermentVol: '21',
+    estBottleVol: '19',
+  };
+
+  async function progressToSummary() {
+    await fireEvent.click(component.getAllByRole('checkbox')[0]);
+    await fireEvent.click(component.getByRole('button', { name: 'Next' }));
+
+    const [day, month, year] = inputValues.brewDate.split('/').map(Number);
+    instance.brewForm.patchValue({
+      brewDate: new Date(year, month - 1, day),
+      estimatedOriginalGravity: inputValues.estOriginalGravity,
+      estimatedPreboilGravity: inputValues.estPreBoilGravity,
+      estimatedFinalGravity: inputValues.estFinalGravity,
+      estimatedFermentVolume: inputValues.estFermentVol,
+      estimatedBottleVolume: inputValues.estBottleVol,
+    });
+    fixture.detectChanges();
+
+    await fireEvent.click(component.getByRole('button', { name: 'Next' }));
+  }
+
   it('should create component', () => {
     expect(component).toBeTruthy()
   })
 
-  it('should enable next button when recipe is selected on page 1', () => {
+  it('should enable next button when recipe is selected on page 1', async () => {
     const nextBtn = component.getByRole('button', { name: 'Next' })
     const prevBtn = component.getByRole('button', { name: 'Prev' })
     const checkBoxes = component.getAllByRole('checkbox')
     expect(nextBtn.closest('button').disabled).toBeTrue()
-    userEvent.click(checkBoxes[0])
+    await fireEvent.click(checkBoxes[0])
     expect(nextBtn.closest('button').disabled).toBeFalse()
     expect(prevBtn.closest('button').disabled).toBeTrue()
   })
 
-  it('should disable next button when recipe is unselected on page 1', () => {
+  it('should disable next button when recipe is unselected on page 1', async () => {
     const nextBtn = component.getByRole('button', { name: 'Next' })
     const prevBtn = component.getByRole('button', { name: 'Prev' })
     const checkBoxes = component.getAllByRole('checkbox')
-    userEvent.click(checkBoxes[0])
+    await fireEvent.click(checkBoxes[0])
     expect(nextBtn.closest('button').disabled).toBeFalse()
-    userEvent.click(checkBoxes[0])
+    await fireEvent.click(checkBoxes[0])
     expect(nextBtn.closest('button').disabled).toBeTrue()
     expect(prevBtn.closest('button').disabled).toBeTrue()
   })
@@ -128,32 +157,37 @@ describe('BrewAddComponent', () => {
     expect(screen.getByText(/My Third Recipe/i))
   })
 
-  it('should allow progress to summary when recipe selected and all initial details entered', () => {
-    userEvent.click(component.getAllByRole('checkbox')[0])
-    userEvent.click(component.getByRole('button', { name: 'Next' }))
-    expect(instance.selectedRecipe.name).toEqual('My First Recipe')
-    // const brewDate = debugElement.query(By.directive(NzDatePickerComponent)).nativeNode.children[0].children[0].firstChild
-    // console.log(brewDate)
-    // const estPreBoilGravity = debugElement.queryAll(By.directive(NzInputNumberComponent))[0].nativeElement
-    // const estOriginalGravity = debugElement.queryAll(By.directive(NzInputNumberComponent))[1].nativeElement
-    // const estFinalGravity = debugElement.queryAll(By.directive(NzInputNumberComponent))[2].nativeElement
-    // const estFermentVol = debugElement.queryAll(By.directive(NzInputNumberComponent))[3].nativeElement
-    // const estBottleVol = debugElement.queryAll(By.directive(NzInputNumberComponent))[4].nativeElement;
-    // const inputValues = {
-    //   brewDate: '26/06/2021',
-    //   estPreBoilGravity: '1040',
-    //   estOriginalGravity: '1052',
-    //   estFinalGravity: '1012',
-    //   estFermentVol: '21L',
-    //   estBottleVol: '19L'
-    // }
-    // userEvent.paste(brewDate, inputValues.brewDate)
-    // // userEvent.type(estPreBoilGravity, inputValues.estPreBoilGravity)
-    // // userEvent.type(estOriginalGravity, inputValues.estOriginalGravity)
-    // // userEvent.type(estFinalGravity, inputValues.estFinalGravity)
-    // // userEvent.type(estFermentVol, inputValues.estFermentVol)
-    // // userEvent.type(estBottleVol, inputValues.estBottleVol)
-    // userEvent.click(component.getByRole('button', { name: 'Next' }))
-    // expect(screen.getByText(/Summary/));
-  })
+  it('should allow progress to summary when recipe selected and all initial details entered', async () => {
+    await progressToSummary();
+
+    expect(instance.selectedRecipe.name).toEqual('My First Recipe');
+    expect(instance.brewForm.valid).toBeTrue();
+    expect(instance.current).toBe(2);
+    expect(component.getByRole('button', { name: 'Brew It' })).toBeTruthy();
+  });
+
+  it('should add the brew after confirming Brew It', async () => {
+    const createdBrew = { ...mockBrew, id: 6 };
+    const saveSpy = spyOn(brewService, 'saveBrew').and.returnValue(of(createdBrew));
+    const successSpy = spyOn(TestBed.inject(NzMessageService), 'success');
+    const navigateSpy = spyOn(TestBed.inject(Router), 'navigate').and.returnValue(Promise.resolve(true));
+
+    await progressToSummary();
+    await fireEvent.click(component.getByRole('button', { name: 'Brew It' }));
+
+    expect(saveSpy).toHaveBeenCalledWith(jasmine.objectContaining({
+      brew: jasmine.objectContaining({
+        recipeId: mockRecipes[0].id,
+        recipeName: mockRecipes[0].name,
+        estimatedOriginalGravity: inputValues.estOriginalGravity,
+        estimatedPreboilGravity: inputValues.estPreBoilGravity,
+        estimatedFinalGravity: inputValues.estFinalGravity,
+        estimatedFermentVolume: inputValues.estFermentVol,
+        estimatedBottleVolume: inputValues.estBottleVol,
+      }),
+      recipe: mockRecipes[0],
+    }));
+    expect(successSpy).toHaveBeenCalledWith('A new brew session has been saved');
+    expect(navigateSpy).toHaveBeenCalledWith(['/main/brews/' + createdBrew.id]);
+  });
 })

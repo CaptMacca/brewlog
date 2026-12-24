@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture  } from '@angular/core/testing';
 
 import { SummaryComponent } from '@app/brew/components/brew-add/subcomponents/summary/summary.component';
 import { render, RenderResult } from '@testing-library/angular';
@@ -73,7 +73,7 @@ describe('SummaryComponent', () => {
     ],
   }
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     component = await render(SummaryComponent, renderOptions)
     fixture = component.fixture
   });

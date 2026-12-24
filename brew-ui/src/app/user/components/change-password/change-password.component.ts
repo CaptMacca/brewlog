@@ -46,7 +46,6 @@ export class ChangePasswordComponent implements OnInit {
         newPassword: this.fc['newPassword'].value,
         confirmPassword: this.fc['confirmPassword'].value
       };
-      console.log(updatePassword)
       this.store.dispatch(new UpdatePassword(updatePassword)).subscribe({
         next: () => this.message.success('Your password has been successfully updated'),
         error: () => this.message.error('Your password could not be updated')

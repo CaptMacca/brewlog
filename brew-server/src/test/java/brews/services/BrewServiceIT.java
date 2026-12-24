@@ -8,12 +8,13 @@ import brews.repository.BrewsRepository;
 import brews.repository.RecipeRepository;
 import brews.repository.UserRepository;
 import brews.services.exceptions.BrewEntityNotFoundException;
+import brews.services.exceptions.BrewOwnershipException;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.context.ActiveProfiles;
@@ -136,7 +137,6 @@ public class BrewServiceIT {
         measurements.add(measurement);
 
         Brew brew = new Brew();
-        brew.setId(1L);
         brew.setBrewDate(OffsetDateTime.now());
         brew.setEstimatedBottleVolume("12.0");
         brew.setUser(user);
@@ -146,7 +146,7 @@ public class BrewServiceIT {
 
         Brew test = brewService.saveBrew(brew, user);
         List<Brew> brews = brewService.getBrewsForRecipe(recipe);
-        Brew brew1 = brews.get(0);
+        Brew brew1 = brews.getFirst();
         assertThat(brews.size()).isEqualTo(1);
         assertThat(brew1.getBrewDate()).isEqualTo(brew.getBrewDate());
         assertThat(brew1.getEstimatedBottleVolume()).isEqualTo(brew.getEstimatedBottleVolume());
@@ -209,8 +209,8 @@ public class BrewServiceIT {
 
     @Test()
     @Sql(scripts = "/scripts/brews-repository-test.sql")
-    public void givenUnknownUserUpdateThrowsUserNameFoundException() {
-        Assertions.assertThrows(UsernameNotFoundException.class, () -> {
+    public void givenUserDoesNotOwnBrewUpdateThrowsBrewOwnershipException() {
+        Assertions.assertThrows(BrewOwnershipException.class, () -> {
             User user = new User();
             user.setId(3L);
             user.setUsername("joe");

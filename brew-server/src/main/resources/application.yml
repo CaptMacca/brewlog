@@ -27,3 +27,7 @@ spring:
 
 springdoc:
   packagesToScan: brews.app.presentation.rest.controllers,brews.app.presentation.rest.controllers.exceptionhandler
+  api-docs:
+    version: openapi_3_1
+  swagger-ui:
+    path: /swagger-ui.html

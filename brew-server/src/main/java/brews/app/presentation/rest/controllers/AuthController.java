@@ -6,6 +6,7 @@ import brews.app.security.jwt.response.JwtResponse;
 import brews.services.exceptions.UserNotAuthenticatedException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +18,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
 import java.util.ArrayList;
 
 /**
- The Auth Api
+ The Auth Api rest controller.
  */
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -34,6 +34,12 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtProvider jwtProvider;
 
+    /**
+     * Validates the users login credentials and returns the JWT token if ok
+     *
+     * @param loginRequest The LoginForm object containing the username and password
+     * @return A ResponseEntity containing the JwtResponse object with the JWT token and user details
+     */
     @PostMapping(value = "/signin")
     @ResponseBody
     @Operation(description = "Validates the users login credentials and returns the JWT token if ok")

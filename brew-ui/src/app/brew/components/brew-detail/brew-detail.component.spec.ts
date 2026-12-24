@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { BrewDetailComponent } from '@app/brew/components/brew-detail/brew-detail.component';
-import { render, RenderResult } from '@testing-library/angular';
+import { fireEvent, render, RenderResult } from '@testing-library/angular';
 import { Location } from '@angular/common';
-import { DebugElement } from '@angular/core';
+import { Router } from '@angular/router';
+import { DebugElement, EventEmitter } from '@angular/core';
 import { BrewService } from '@app/brew/services/brew.service';
 import { NgxsModule, Store } from '@ngxs/store';
 import { mockAuthService, MockAuthState, MockRecipeService, MockRecipeState } from '@app/recipe/spec/mock.recipe.components';
@@ -22,6 +23,8 @@ import { BrewMeasurementsComponent } from '@app/brew/components/brew-detail/subc
 import { BrewNotesComponent } from '@app/brew/components/brew-detail/subcomponents/brew-notes/brew-notes.component';
 import { BrewSessionComponent } from '@app/brew/components/brew-detail/subcomponents/brew-session/brew-session.component';
 import { of } from 'rxjs';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 describe('BrewDetailComponent', () => {
   let component: RenderResult<BrewDetailComponent>
@@ -98,5 +101,68 @@ describe('BrewDetailComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should add a measurement and mark the form dirty', async () => {
+    expect(instance.measurementsFormArray.length).toBe(0);
+
+    await fireEvent.click(component.getByRole('tab', { name: 'Measurements' }));
+    await fireEvent.click(component.getByRole('button', { name: 'Add' }));
+
+    expect(instance.measurementsFormArray.length).toBe(1);
+    expect(instance.measurementsFormArray.at(0).value.value).toBe(0);
+    expect(instance.brewForm.dirty).toBeTrue();
+  });
+
+  it('should remove an unsaved measurement and mark the form pristine', () => {
+    instance.addMeasurement();
+    expect(instance.measurementsFormArray.length).toBe(1);
+    const successSpy = spyOn(TestBed.inject(NzMessageService), 'success');
+
+    instance.deleteMeasurement(0);
+
+    expect(instance.measurementsFormArray.length).toBe(0);
+    expect(instance.brewForm.pristine).toBeTrue();
+    expect(successSpy).toHaveBeenCalledWith('Measurement removed');
+  });
+
+  it('should save a dirty brew', async () => {
+    const updateSpy = spyOn(brewService, 'updateBrew').and.returnValue(of(mockBrew));
+    const successSpy = spyOn(TestBed.inject(NzMessageService), 'success');
+
+    instance.brewForm.markAsDirty();
+    expect(instance.brewForm.valid).toBeTrue();
+    await fireEvent.click(component.getByRole('button', { name: 'Save' }));
+
+    expect(updateSpy).toHaveBeenCalledWith(mockBrew.id, jasmine.objectContaining({
+      id: mockBrew.id,
+      recipeName: mockBrew.recipeName
+    }));
+    expect(successSpy).toHaveBeenCalledWith('The brew session details have been updated');
+  });
+
+  it('should delete the brew after confirmation', async () => {
+    const deleteSpy = spyOn(brewService, 'deleteBrew').and.returnValue(of([mockBrew]));
+    const successSpy = spyOn(TestBed.inject(NzMessageService), 'success');
+    const confirmSpy = spyOn(TestBed.inject(NzModalService), 'confirm');
+    const navigateSpy = spyOn(TestBed.inject(Router), 'navigate').and.returnValue(Promise.resolve(true));
+
+    await fireEvent.click(component.getByRole('button', { name: 'Delete' }));
+
+    expect(confirmSpy).toHaveBeenCalled();
+    const confirmOptions = confirmSpy.calls.mostRecent().args[0];
+    expect(confirmOptions.nzTitle).toBe('Are you sure delete this brew session?');
+    const onConfirm = confirmOptions.nzOnOk;
+    if (onConfirm instanceof EventEmitter) {
+      onConfirm.emit();
+    } else if (onConfirm) {
+      onConfirm(undefined);
+    } else {
+      fail('Expected the delete confirmation to provide an OK callback');
+    }
+
+    expect(deleteSpy).toHaveBeenCalledWith(mockBrew.id);
+    expect(successSpy).toHaveBeenCalledWith('Brew Session deleted');
+    expect(navigateSpy).toHaveBeenCalledWith(['/main/brews']);
   });
 });

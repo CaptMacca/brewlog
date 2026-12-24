@@ -7,6 +7,8 @@ import brews.repository.UserRepository;
 import brews.services.ImportRecipeService;
 import brews.services.exceptions.ImportedRecipeExistsException;
 import brews.services.exceptions.UserEntityNotFoundException;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -33,7 +35,7 @@ public class ImportRecipeServiceImpl implements ImportRecipeService {
      * Import, transform and save the recipes in the xml file into our DB.
      */
     @Transactional
-    public List<Recipe> importRecipes(List<Recipe> recipes, String username) {
+    public List<Recipe> importRecipes(@NotEmpty List<Recipe> recipes, @NotNull String username) {
 
         log.debug("Retrieving user");
         User user = userRepository.findByUsername(username).orElseThrow(

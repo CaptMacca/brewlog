@@ -1,5 +1,7 @@
 package brews.domain;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,6 +10,7 @@ import lombok.ToString;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.OffsetDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -19,13 +22,17 @@ import java.util.Set;
 @EqualsAndHashCode()
 @ToString
 @Entity
+@Valid
 @Table(name="brew", schema="brews")
 public class Brew implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotNull
     private OffsetDateTime brewDate;
+
     private Integer score;
     private String spargeVol;
     private String totalWater;
@@ -52,6 +59,7 @@ public class Brew implements Serializable {
     )
     @JoinColumn(name = "user_id")
     @EqualsAndHashCode.Exclude
+    @NotNull
     private User user;
 
     @ManyToOne(
@@ -59,16 +67,18 @@ public class Brew implements Serializable {
     @JoinColumn(name = "recipe_id")
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
+    @NotNull
     private Recipe recipe;
 
     @OneToMany(
       mappedBy = "brew",
       cascade = CascadeType.ALL,
-      fetch = FetchType.EAGER
+      fetch = FetchType.EAGER,
+      orphanRemoval = true
     )
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
-    private Set<Measurement> measurements;
+    private Set<Measurement> measurements = new HashSet<>();
 
     @Version
     private Long versionId;

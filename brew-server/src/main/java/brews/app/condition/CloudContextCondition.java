@@ -6,6 +6,10 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 
 import java.util.Arrays;
 
+/**
+ * CloudContextCondition is a custom condition that checks if the application is running in a cloud environment.
+ * It evaluates the active profiles and returns true if none of the profiles are "local", "test", or "IT".
+ */
 public class CloudContextCondition implements Condition {
     @Override
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {

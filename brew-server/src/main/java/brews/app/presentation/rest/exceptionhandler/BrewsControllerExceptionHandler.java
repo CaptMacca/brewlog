@@ -13,14 +13,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * BrewsControllerExceptionHandler is a global exception handler for the application.
+ * It handles various exceptions thrown by the controllers and returns appropriate HTTP responses with error details.
+ */
 @ControllerAdvice
 @Slf4j
 public class BrewsControllerExceptionHandler {
@@ -33,12 +35,28 @@ public class BrewsControllerExceptionHandler {
         return buildResponse(ex, "Brew not found", HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(BrewOwnershipException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ResponseBody
+    public final ResponseEntity<ErrorDetails> handleBrewOwnershipException(BrewOwnershipException ex, WebRequest request) {
+        log.error("Brew ownership exception: ", ex);
+        return buildResponse(ex, "Brew access denied", HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(RecipeEntityNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ResponseBody
     public final ResponseEntity<ErrorDetails> handleRecipeNotFoundException(RecipeEntityNotFoundException ex, WebRequest request) {
         log.error("Entity not found exception: ",ex);
         return buildResponse(ex, "Recipe not found", HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(RecipeOwnershipException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ResponseBody
+    public final ResponseEntity<ErrorDetails> handleRecipeOwnershipException(RecipeOwnershipException ex, WebRequest request) {
+        log.error("Recipe ownership exception: ", ex);
+        return buildResponse(ex, "Recipe access denied", HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(ImportedRecipeExistsException.class)

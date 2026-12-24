@@ -7,6 +7,7 @@ import brews.domain.Measurement;
 import brews.domain.Recipe;
 import brews.domain.User;
 import brews.services.exceptions.BrewEntityNotFoundException;
+import brews.services.exceptions.BrewOwnershipException;
 import brews.repository.BrewsRepository;
 import brews.repository.RecipeRepository;
 import brews.repository.UserRepository;
@@ -306,16 +307,111 @@ public class BrewServiceTest {
             brew.setUser(user);
             brew.setRecipe(recipe);
 
-            when(userRepository.findByUsername(anyString())).thenReturn(Optional.of(user));
-            when(brewsRepository.getOne(anyLong())).thenThrow(new BrewEntityNotFoundException());
+            when(brewsRepository.findById(anyLong())).thenReturn(Optional.empty());
 
             // When
             brewService.updateBrew(1L, brew, user);
 
             // Then
-            verify(brewsRepository, times(1)).getOne(anyLong());
+            verify(brewsRepository, times(1)).findById(anyLong());
             verify(brewsRepository, times(0)).saveAndFlush(any(Brew.class));
         });
+    }
+
+    @Test
+    public void givenUserDoesNotOwnBrewUpdateThrowsBrewOwnershipException() {
+        User owner = new User();
+        owner.setUsername("owner");
+
+        User requester = new User();
+        requester.setUsername("requester");
+
+        Brew existingBrew = new Brew();
+        existingBrew.setId(1L);
+        existingBrew.setUser(owner);
+
+        Brew update = new Brew();
+        update.setNotes("updated");
+
+        when(brewsRepository.findById(1L)).thenReturn(Optional.of(existingBrew));
+
+        Assertions.assertThrows(
+          BrewOwnershipException.class,
+          () -> brewService.updateBrew(1L, update, requester));
+
+        verify(brewsRepository, never()).saveAndFlush(any(Brew.class));
+        verify(userRepository, never()).findByUsername(anyString());
+        assertThat(existingBrew.getNotes()).isNull();
+        assertThat(existingBrew.getUser()).isSameAs(owner);
+    }
+
+    @Test
+    public void updateBrewChangesOnlyMutableProperties() {
+        User owner = new User();
+        owner.setUsername("owner");
+        User forgedOwner = new User();
+        forgedOwner.setUsername("someone-else");
+
+        Recipe existingRecipe = new Recipe();
+        existingRecipe.setId(1L);
+        Recipe forgedRecipe = new Recipe();
+        forgedRecipe.setId(2L);
+
+        Brew existingBrew = new Brew();
+        existingBrew.setId(1L);
+        existingBrew.setUser(owner);
+        existingBrew.setRecipe(existingRecipe);
+        existingBrew.setVersionId(4L);
+        Measurement existingMeasurement = new Measurement();
+        existingMeasurement.setId(7L);
+        existingMeasurement.setBrew(existingBrew);
+        existingBrew.setMeasurements(new HashSet<>(Set.of(existingMeasurement)));
+
+        Brew update = new Brew();
+        update.setId(99L);
+        update.setUser(forgedOwner);
+        update.setRecipe(forgedRecipe);
+        update.setVersionId(99L);
+        update.setNotes("replacement");
+
+        when(brewsRepository.findById(1L)).thenReturn(Optional.of(existingBrew));
+        when(brewsRepository.saveAndFlush(any(Brew.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Brew updatedBrew = brewService.updateBrew(1L, update, owner);
+
+        assertThat(updatedBrew.getNotes()).isEqualTo("replacement");
+        assertThat(updatedBrew.getUser()).isSameAs(owner);
+        assertThat(updatedBrew.getRecipe()).isSameAs(existingRecipe);
+        assertThat(updatedBrew.getId()).isEqualTo(1L);
+        assertThat(updatedBrew.getVersionId()).isEqualTo(4L);
+        assertThat(updatedBrew.getMeasurements()).isEmpty();
+    }
+
+    @Test
+    public void updateBrewRejectsMeasurementFromAnotherBrew() {
+        User owner = new User();
+        owner.setUsername("owner");
+
+        Measurement existingMeasurement = new Measurement();
+        existingMeasurement.setId(10L);
+        existingMeasurement.setBrew(new Brew());
+        Brew existingBrew = new Brew();
+        existingBrew.setId(1L);
+        existingBrew.setUser(owner);
+        existingBrew.setMeasurements(new HashSet<>(Set.of(existingMeasurement)));
+
+        Measurement foreignMeasurement = new Measurement();
+        foreignMeasurement.setId(20L);
+        Brew update = new Brew();
+        update.setMeasurements(new HashSet<>(Set.of(foreignMeasurement)));
+
+        when(brewsRepository.findById(1L)).thenReturn(Optional.of(existingBrew));
+
+        Assertions.assertThrows(
+          IllegalArgumentException.class,
+          () -> brewService.updateBrew(1L, update, owner));
+
+        verify(brewsRepository, never()).saveAndFlush(any(Brew.class));
     }
 
     @Test
@@ -350,35 +446,23 @@ public class BrewServiceTest {
     }
 
     @Test
-    public void givenUnknownUserUpdateThrowsUserNameNotFoundException() {
+    public void givenDifferentUserUpdateThrowsBrewOwnershipException() {
+        User owner = new User();
+        owner.setUsername("owner");
+        User requester = new User();
+        requester.setUsername("other-user");
 
-        Assertions.assertThrows(UsernameNotFoundException.class, () -> {
-            // Given
-            Recipe recipe = new Recipe();
-            recipe.setId(1L);
+        Brew brew = new Brew();
+        brew.setId(1L);
+        brew.setUser(owner);
 
-            User user = new User();
-            user.setId(1L);
+        when(brewsRepository.findById(1L)).thenReturn(Optional.of(brew));
 
-            Brew brew = new Brew();
-            brew.setId(1L);
-            brew.setUser(user);
-            brew.setRecipe(recipe);
+        Assertions.assertThrows(
+          BrewOwnershipException.class,
+          () -> brewService.updateBrew(1L, new Brew(), requester));
 
-            Set<Brew> brews = new HashSet<>();
-            brews.add(brew);
-
-            recipe.setBrews(brews);
-
-            when(brewsRepository.findById(anyLong())).thenReturn(Optional.of(brew));
-            when(userRepository.findByUsername(anyString())).thenReturn(Optional.empty());
-
-            // When
-            brewService.updateBrew(1L, brew, user);
-
-            // Then
-
-        });
+        verify(brewsRepository, never()).saveAndFlush(any(Brew.class));
     }
 
     @Test()

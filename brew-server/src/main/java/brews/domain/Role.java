@@ -1,5 +1,7 @@
 package brews.domain;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,6 +16,7 @@ import java.io.Serializable;
 @EqualsAndHashCode
 @ToString
 @Entity
+@Valid
 @Table(name = "roles", schema = "brews")
 public class Role implements Serializable {
     @Id
@@ -23,6 +26,7 @@ public class Role implements Serializable {
     @Enumerated(EnumType.STRING)
     @NaturalId
     @Column(length = 60)
+    @NotNull
     private RoleName roleName;
 
     public Role() {}

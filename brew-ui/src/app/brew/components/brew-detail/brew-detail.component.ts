@@ -5,11 +5,11 @@ import { RemoveBrew, RemoveMeasurement, SetSavingBrew, UpdateBrew } from '@app/b
 import { BrewState } from '@app/brew/state/brew.state';
 import { Brew, Measurement } from '@app/brew/model';
 import { Select, Store } from '@ngxs/store';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { Observable, ReplaySubject, throwError } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { RxFormBuilder } from '@rxweb/reactive-form-validators';
-import { catchError, finalize, switchMap } from 'rxjs/operators';
+import { catchError, finalize } from 'rxjs/operators';
 import { ConcurrentUpdateError } from '@app/common/errors/concurrent-update-error';
 
 @Component({
@@ -113,7 +113,6 @@ export class BrewDetailComponent implements OnInit {
         new SetSavingBrew(true),
         new UpdateBrew(brew),
       ]).pipe(
-        switchMap(results => of(results[1])),
         finalize(() => this.store.dispatch(new SetSavingBrew(false)))
       ).subscribe({
           next: () => {

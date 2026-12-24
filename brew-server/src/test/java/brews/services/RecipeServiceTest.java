@@ -2,9 +2,13 @@ package brews.services;
 
 import brews.app.presentation.dto.recipe.RecipeDto;
 import brews.domain.Brew;
+import brews.domain.Ingredient;
+import brews.domain.Mash;
 import brews.domain.Recipe;
+import brews.domain.User;
 import brews.repository.BrewsRepository;
 import brews.repository.RecipeRepository;
+import brews.services.exceptions.RecipeOwnershipException;
 import brews.services.exceptions.RecipeEntityNotFoundException;
 import brews.services.impl.RecipeServiceImpl;
 import org.junit.jupiter.api.Assertions;
@@ -164,24 +168,121 @@ public class RecipeServiceTest {
     public void givenRecipeUpdateRecipeSucceeds() {
 
         // Given
-        RecipeDto recipeDto = new RecipeDto();
-        recipeDto.setId(1L);
-        recipeDto.setName("a recipe");
-
-        Recipe recipe = new Recipe();
-        recipe.setId(recipeDto.getId());
-        recipe.setName(recipeDto.getName());
-
-        when(recipeRepository.findById(anyLong())).thenReturn(Optional.of(recipe));
-        when(recipeRepository.saveAndFlush(any())).thenReturn(recipe);
+        User owner = new User();
+        owner.setUsername("owner");
+        Recipe existingRecipe = new Recipe();
+        existingRecipe.setId(1L);
+        existingRecipe.setUser(owner);
+        existingRecipe.setVersionId(2L);
+        existingRecipe.setIngredients(new HashSet<>());
+        existingRecipe.setMashes(new HashSet<>());
+        Recipe update = new Recipe();
+        update.setName("a recipe");
+        update.setUser(new User());
+        update.setVersionId(999L);
+        when(recipeRepository.findById(1L)).thenReturn(Optional.of(existingRecipe));
+        when(recipeRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
-        Recipe test = recipeService.updateRecipe(1L, recipe);
+        Recipe test = recipeService.updateRecipe(1L, update, owner);
 
         // Then
         assertThat(test.getId()).isEqualTo(1L);
-        verify(recipeRepository, times(1)).findById(anyLong());
+        assertThat(test.getName()).isEqualTo("a recipe");
+        assertThat(test.getUser()).isSameAs(owner);
+        assertThat(test.getVersionId()).isEqualTo(2L);
+        verify(recipeRepository, times(1)).findById(1L);
         verify(recipeRepository, times(1)).saveAndFlush(any(Recipe.class));
+    }
+
+    @Test
+    public void givenRecipeNotOwnedByUserUpdateThrowsOwnershipException() {
+        User owner = new User();
+        owner.setUsername("owner");
+        User requester = new User();
+        requester.setUsername("requester");
+        Recipe existingRecipe = new Recipe();
+        existingRecipe.setId(1L);
+        existingRecipe.setName("unchanged");
+        existingRecipe.setUser(owner);
+        Recipe update = new Recipe();
+        update.setName("malicious update");
+
+        when(recipeRepository.findById(1L)).thenReturn(Optional.of(existingRecipe));
+
+        Assertions.assertThrows(
+          RecipeOwnershipException.class,
+          () -> recipeService.updateRecipe(1L, update, requester));
+
+        assertThat(existingRecipe.getName()).isEqualTo("unchanged");
+        verify(recipeRepository, never()).saveAndFlush(any(Recipe.class));
+    }
+
+    @Test
+    public void updateRecipeRejectsChildFromAnotherRecipe() {
+        User owner = new User();
+        owner.setUsername("owner");
+        Ingredient existingIngredient = new Ingredient();
+        existingIngredient.setId(10L);
+        Recipe existingRecipe = new Recipe();
+        existingRecipe.setId(1L);
+        existingRecipe.setUser(owner);
+        existingRecipe.setIngredients(new HashSet<>(Set.of(existingIngredient)));
+        existingRecipe.setMashes(new HashSet<>());
+
+        Ingredient foreignIngredient = new Ingredient();
+        foreignIngredient.setId(20L);
+        Recipe update = new Recipe();
+        update.setIngredients(new HashSet<>(Set.of(foreignIngredient)));
+        update.setMashes(new HashSet<>());
+        when(recipeRepository.findById(1L)).thenReturn(Optional.of(existingRecipe));
+
+        Assertions.assertThrows(
+          IllegalArgumentException.class,
+          () -> recipeService.updateRecipe(1L, update, owner));
+
+        verify(recipeRepository, never()).saveAndFlush(any(Recipe.class));
+    }
+
+    @Test
+    public void updateRecipeReplacesChildrenWithoutChangingManagedIdentity() {
+        User owner = new User();
+        owner.setUsername("owner");
+        Ingredient existingIngredient = new Ingredient();
+        existingIngredient.setId(10L);
+        existingIngredient.setName("old");
+        existingIngredient.setVersionId(3L);
+        Mash existingMash = new Mash();
+        existingMash.setId(11L);
+        existingMash.setName("old mash");
+        existingMash.setVersionId(4L);
+        Recipe existingRecipe = new Recipe();
+        existingRecipe.setId(1L);
+        existingRecipe.setUser(owner);
+        existingRecipe.setIngredients(new HashSet<>(Set.of(existingIngredient)));
+        existingRecipe.setMashes(new HashSet<>(Set.of(existingMash)));
+
+        Ingredient updatedIngredient = new Ingredient();
+        updatedIngredient.setId(10L);
+        updatedIngredient.setName("updated");
+        updatedIngredient.setVersionId(999L);
+        Mash addedMash = new Mash();
+        addedMash.setName("new mash");
+        Recipe update = new Recipe();
+        update.setIngredients(new HashSet<>(Set.of(updatedIngredient)));
+        update.setMashes(new HashSet<>(Set.of(addedMash)));
+        when(recipeRepository.findById(1L)).thenReturn(Optional.of(existingRecipe));
+        when(recipeRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Recipe result = recipeService.updateRecipe(1L, update, owner);
+
+        assertThat(result.getIngredients()).containsExactly(existingIngredient);
+        assertThat(existingIngredient.getName()).isEqualTo("updated");
+        assertThat(existingIngredient.getVersionId()).isEqualTo(3L);
+        assertThat(existingIngredient.getRecipe()).isSameAs(existingRecipe);
+        assertThat(result.getMashes()).containsExactly(addedMash);
+        assertThat(addedMash.getId()).isNull();
+        assertThat(addedMash.getRecipe()).isSameAs(existingRecipe);
     }
 
     @Test()
@@ -197,10 +298,12 @@ public class RecipeServiceTest {
             recipe.setId(recipeDto.getId());
             recipe.setName(recipeDto.getName());
 
+            User user = new User();
+            user.setUsername("owner");
             when(recipeRepository.findById(anyLong())).thenReturn(Optional.empty());
 
             // When
-            recipeService.updateRecipe(1L, recipe);
+            recipeService.updateRecipe(1L, recipe, user);
 
             // Then
             verify(recipeRepository, times(1)).findById(anyLong());

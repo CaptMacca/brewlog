@@ -1,5 +1,6 @@
 package brews.domain;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,15 +30,18 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull
     @NotBlank
     @Size(min=3, max = 50)
     private String firstName;
 
+    @NotNull
     @NotBlank
     @Size(min=3, max = 50)
     private String surname;
 
 
+    @NotNull
     @NotBlank
     @Size(min=3, max = 50)
     private String username;

@@ -6,12 +6,18 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/**
+ * UserPrinciple class implements UserDetails interface to represent the authenticated user.
+ */
 public class UserPrinciple implements UserDetails {
+
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private Long id;
@@ -41,6 +47,12 @@ public class UserPrinciple implements UserDetails {
         this.authorities = authorities;
     }
 
+    /**
+     * Builds a UserPrinciple object from a User entity.
+     *
+     * @param user The User entity
+     * @return A UserPrinciple object
+     */
     public static UserPrinciple build(User user) {
         List<GrantedAuthority> authorities =
                 user.getRoles()
@@ -57,22 +69,6 @@ public class UserPrinciple implements UserDetails {
                 user.getPassword(),
                 authorities
         );
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getGivenName() {
-        return givenName;
-    }
-
-    public String getSurnameName() {
-        return surname;
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     @Override

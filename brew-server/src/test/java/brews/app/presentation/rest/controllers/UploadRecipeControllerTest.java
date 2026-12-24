@@ -3,9 +3,9 @@ package brews.app.presentation.rest.controllers;
 import brews.app.presentation.rest.exceptionhandler.BrewsControllerExceptionHandler;
 import brews.domain.Recipe;
 import brews.domain.beerxml.BeerXMLTransformer;
-import brews.services.exceptions.BeerXMLParserException;
 import brews.domain.mapper.RecipeMapper;
 import brews.services.ImportRecipeService;
+import brews.services.exceptions.BeerXMLParserException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -13,6 +13,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -62,7 +63,7 @@ public class UploadRecipeControllerTest {
         when(importRecipeService.importRecipes(anyList(), anyString())).thenReturn(recipes);
         when(beerXMLTransformer.convertBeerXmlRecipes(any())).thenReturn(recipes);
 
-        MockHttpServletRequestBuilder builder =
+        MockMultipartHttpServletRequestBuilder builder =
           MockMvcRequestBuilders.multipart("/api/recipes/upload")
             .file(mockMultipartFile)
             .param("user",user);
@@ -85,7 +86,7 @@ public class UploadRecipeControllerTest {
         MockMultipartFile mockMultipartFile = new MockMultipartFile("files", "domain.txt",
                 "text/plain", "domain data".getBytes());
 
-        MockHttpServletRequestBuilder builder =
+        MockMultipartHttpServletRequestBuilder builder =
           MockMvcRequestBuilders.multipart("/api/recipes/upload?user=joe")
             .file(mockMultipartFile)
             .param("user",user);
@@ -117,7 +118,7 @@ public class UploadRecipeControllerTest {
         when(importRecipeService.importRecipes((anyList()), anyString())).thenReturn(recipes);
         when(beerXMLTransformer.convertBeerXmlRecipes(any())).thenReturn(recipes);
 
-        MockHttpServletRequestBuilder builder =
+        MockMultipartHttpServletRequestBuilder builder =
           MockMvcRequestBuilders.multipart("/api/recipes/upload")
             .file(mockMultipartFile)
             .param("user",user);;
@@ -150,7 +151,7 @@ public class UploadRecipeControllerTest {
         when(importRecipeService.importRecipes((anyList()), anyString())).thenReturn(recipes);
         when(beerXMLTransformer.convertBeerXmlRecipes(any())).thenThrow(new BeerXMLParserException());
 
-        MockHttpServletRequestBuilder builder = MockMvcRequestBuilders.multipart("/api/recipes/upload")
+        MockMultipartHttpServletRequestBuilder builder = MockMvcRequestBuilders.multipart("/api/recipes/upload")
           .file(mockMultipartFile)
           .param("user",user);
 
