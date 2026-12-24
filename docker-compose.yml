@@ -34,6 +34,9 @@ services:
     image: brewlog-db:latest
     ports:
      - 5432:5432
+    environment:
+      POSTGRES_USER: super_user
+      POSTGRES_PASSWORD: password1
 
 volumes:
   db-data:

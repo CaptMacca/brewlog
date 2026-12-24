@@ -1,5 +1,7 @@
 package brews.domain;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -14,6 +16,7 @@ import java.util.Set;
 
 @Data
 @Entity
+@Valid
 @Table(name="recipe", schema="brews")
 public class Recipe implements Serializable {
 
@@ -37,7 +40,8 @@ public class Recipe implements Serializable {
     @OneToMany(
       mappedBy = "recipe",
       cascade = CascadeType.ALL,
-      fetch = FetchType.LAZY
+      fetch = FetchType.LAZY,
+      orphanRemoval = true
     )
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
@@ -46,12 +50,14 @@ public class Recipe implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @EqualsAndHashCode.Exclude
+    @NotNull
     private User user;
 
     @OneToMany(
       mappedBy = "recipe",
       cascade = CascadeType.ALL,
-      fetch = FetchType.LAZY
+      fetch = FetchType.LAZY,
+      orphanRemoval = true
     )
     @EqualsAndHashCode.Exclude
     @ToString.Exclude

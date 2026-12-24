@@ -81,10 +81,7 @@ public class SecurityTestConfig {
     @Bean
     public AuthenticationProvider authenticationProvider() {
 
-        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
-
-        authenticationProvider
-          .setUserDetailsService(mockUserDetailsService());
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(mockUserDetailsService());
         authenticationProvider
           .setPasswordEncoder(passwordEncoder());
         return authenticationProvider;

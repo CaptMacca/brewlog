@@ -81,12 +81,13 @@ export class EditRegistrationComponent implements OnInit {
 
   reset() {
     this.userDetails$.subscribe(user => {
-      this.form.reset({ value: {
-          id: user.id,
-          firstName: user.firstName,
-          surname: user.surname,
-          email: user.email,
-      }})
+      this.form.reset({
+        id: user.id,
+        firstName: user.firstName,
+        surname: user.surname,
+        email: user.email,
+      });
+      this.form.markAsPristine();
     });
   }
 }

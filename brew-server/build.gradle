@@ -1,8 +1,8 @@
 plugins {
   id 'java'
-  id 'org.springframework.boot' version '3.3.+'
-  id 'io.spring.dependency-management' version '1.1.4'
-  id 'org.springdoc.openapi-gradle-plugin' version '1.8.+'
+  id 'org.springframework.boot' version '4.1.+'
+  id 'io.spring.dependency-management' version '1.1.+'
+  id 'org.springdoc.openapi-gradle-plugin' version '2.1.+'
 }
 
 group = 'steve.com'
@@ -11,15 +11,15 @@ version = '0.0.1-SNAPSHOT'
 description = "brewlog"
 
 java {
-  sourceCompatibility = JavaVersion.VERSION_17
-  targetCompatibility = JavaVersion.VERSION_17
+  sourceCompatibility = JavaVersion.VERSION_21
+  targetCompatibility = JavaVersion.VERSION_21
 }
 
-tasks.withType(JavaCompile) {
-	options.encoding = 'UTF-8'
+tasks.withType(JavaCompile).configureEach {
+  options.encoding = 'UTF-8'
 }
 
-tasks.withType(Test) {
+tasks.withType(Test).configureEach {
   useJUnitPlatform()
 }
 
@@ -28,10 +28,10 @@ ext {
   lombokVersion = "1.18.30"
   lombokMapstructBindingVersion = "0.2.0"
   openapiVersion = "1.7.+"
-  openapiWebmvcVersion = "2.3.+"
-  jsonwebtokenVersion = "0.12.+"
-  assertjVersion = "3.23.1"
-  testContainersVersion = "1.19.+"
+  openapiWebmvcVersion = "3.2.+"
+  jsonwebtokenVersion = "0.13.+"
+  assertjVersion = '3.27.7'
+  testContainersVersion = "2.0.+"
 }
 
 configurations {
@@ -45,6 +45,17 @@ repositories {
     mavenCentral()
 }
 
+
+openApi {
+  outputDir = file("$rootDir/infrastructure/api-specs")
+  outputFileName = 'openapi.yaml'
+  waitTimeInSeconds.set(60)
+
+  customBootRun() {
+    args = ['--spring.profiles.active=local']
+  }
+}
+
 bootJar {
 }
 
@@ -52,8 +63,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+   implementation  'org.springframework.boot:spring-boot-starter-flyway'
     implementation "io.jsonwebtoken:jjwt-api:${jsonwebtokenVersion}"
     implementation "io.jsonwebtoken:jjwt-impl:${jsonwebtokenVersion}"
     implementation "io.jsonwebtoken:jjwt-jackson:${jsonwebtokenVersion}"
@@ -71,11 +83,13 @@ dependencies {
 
     testImplementation "org.projectlombok:lombok:${lombokVersion}"
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testImplementation "org.assertj:assertj-core:${assertjVersion}"
     testImplementation "org.testcontainers:testcontainers"
-    testImplementation "org.testcontainers:junit-jupiter"
-    testImplementation "org.testcontainers:postgresql"
+    testImplementation "org.testcontainers:testcontainers-junit-jupiter"
+    testImplementation "org.testcontainers:testcontainers-postgresql"
 
     annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}", "org.projectlombok:lombok:${lombokVersion}", "org.projectlombok:lombok-mapstruct-binding:${lombokMapstructBindingVersion}"
     testAnnotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}", "org.projectlombok:lombok:${lombokVersion}", "org.projectlombok:lombok-mapstruct-binding:${lombokMapstructBindingVersion}"

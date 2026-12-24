@@ -9,9 +9,9 @@ import { UserService } from '@app/user/services/user.service';
 import { UserState, UserStateModel } from '@app/user/state/user.state';
 import { fireEvent, render, RenderResult } from '@testing-library/angular';
 import { RxReactiveFormsModule } from '@rxweb/reactive-form-validators';
-import { State } from '@ngxs/store';
+import { NgxsModule, State } from '@ngxs/store';
 import { Injectable } from '@angular/core';
-import { NgxsModule } from '@ngxs/store';
+import { NgStringPipesModule } from 'ngx-pipes';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { en_US, NZ_I18N } from 'ng-zorro-antd/i18n';
 import { of } from 'rxjs';
@@ -50,7 +50,8 @@ describe('EditRegistrationComponent', () => {
         NgxsModule.forRoot([MockUserState, MockAuthState]),
         UiModule,
         ReactiveFormsModule,
-        RxReactiveFormsModule
+        RxReactiveFormsModule,
+        NgStringPipesModule
       ],
       providers: [
         { provide: UserService, useValue: userService },
@@ -65,22 +66,22 @@ describe('EditRegistrationComponent', () => {
   });
 
   it('should populate the registration form and disable actions when pristine', () => {
-    expect(component.getByRole('textbox', { name: 'First Name' })).toHaveValue('Taylor');
-    expect(component.getByRole('textbox', { name: 'Surname' })).toHaveValue('Brewster');
-    expect(component.getByRole('textbox', { name: 'Email' })).toHaveValue('taylor@example.com');
-    expect(component.getByRole('button', { name: 'Save' })).toBeDisabled();
-    expect(component.getByRole('button', { name: 'Reset' })).toBeDisabled();
+    expect((component.getByRole('textbox', { name: 'First Name' }) as HTMLInputElement).value).toBe('Taylor');
+    expect((component.getByRole('textbox', { name: 'Surname' }) as HTMLInputElement).value).toBe('Brewster');
+    expect((component.getByRole('textbox', { name: 'Email' }) as HTMLInputElement).value).toBe('taylor@example.com');
+    expect((component.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBeTrue();
+    expect((component.getByRole('button', { name: 'Reset' }) as HTMLButtonElement).disabled).toBeTrue();
   });
 
   it('should reset edited fields to the loaded registration details', async () => {
     await fireEvent.input(component.getByRole('textbox', { name: 'First Name' }), {
       target: { value: 'Changed' }
     });
-    expect(component.getByRole('button', { name: 'Reset' })).toBeEnabled();
+    expect((component.getByRole('button', { name: 'Reset' }) as HTMLButtonElement).disabled).toBeFalse();
 
     await fireEvent.click(component.getByRole('button', { name: 'Reset' }));
 
-    expect(component.getByRole('textbox', { name: 'First Name' })).toHaveValue('Taylor');
+    expect((component.getByRole('textbox', { name: 'First Name' }) as HTMLInputElement).value).toBe('Taylor');
     expect(instance.form.pristine).toBeTrue();
   });
 

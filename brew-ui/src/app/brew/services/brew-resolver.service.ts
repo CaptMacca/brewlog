@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { Brew } from '@app/brew/model';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { Store } from '@ngxs/store';
 import { LoadBrew } from '@app/brew/state/brew.actions';
+import { Brew } from '@app/brew/model';
 
 @Injectable()
 export class BrewResolverService  {
@@ -16,7 +16,9 @@ export class BrewResolverService  {
       this.router.navigate(['/main/brews']);
       return of(null);
     } else {
-      return this.store.dispatch(new LoadBrew(id));
+      return this.store.dispatch(new LoadBrew(id)).pipe(
+        map(() => this.store.selectSnapshot(state => state.getBrew))
+      );
     }
   }
 }

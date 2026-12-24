@@ -4,6 +4,7 @@ import { ImportRecipeComponent } from './import-recipe.component';
 import { fireEvent, render, RenderResult, screen } from '@testing-library/angular';
 import { UiModule } from '@app/common/ui/ui.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { NgxsModule, Store } from '@ngxs/store';
 import { mockAuthService, MockAuthState, MockRecipeService, MockRecipeState } from '@app/recipe/spec/mock.recipe.components';
 import { DebugElement } from '@angular/core';
@@ -11,6 +12,10 @@ import { AuthService } from '@app/auth/services/auth.service';
 import { RecipeService } from '@app/recipe/services/recipe.service';
 import { Location } from '@angular/common';
 import userEvent from '@testing-library/user-event';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzUploadFile } from 'ng-zorro-antd/upload';
+import { LoadRecipes } from '@app/recipe/state/recipe.actions';
+import { environment } from '@env/environment';
 
 describe('ImportRecipeComponent', () => {
   let component: RenderResult<ImportRecipeComponent>;
@@ -19,9 +24,12 @@ describe('ImportRecipeComponent', () => {
   let debugElement: DebugElement;
   let instance: ImportRecipeComponent;
   let recipeComponentSpy;
+  let http: HttpTestingController;
+  let messageService: jasmine.SpyObj<NzMessageService>;
 
   beforeEach(async () => {
     recipeComponentSpy = jasmine.createSpy();
+    messageService = jasmine.createSpyObj<NzMessageService>('NzMessageService', ['success', 'error']);
     component = await render(ImportRecipeComponent, {
       imports: [
         NgxsModule.forRoot([MockRecipeState, MockAuthState]),
@@ -51,6 +59,10 @@ describe('ImportRecipeComponent', () => {
           provide: RecipeService,
           useClass: MockRecipeService
         },
+        {
+          provide: NzMessageService,
+          useValue: messageService
+        },
       ]
     });
   });
@@ -60,6 +72,11 @@ describe('ImportRecipeComponent', () => {
     debugElement = fixture.debugElement;
     location = TestBed.inject(Location);
     instance = fixture.componentInstance as ImportRecipeComponent;
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
   });
 
   it('should create', () => {
@@ -67,35 +84,34 @@ describe('ImportRecipeComponent', () => {
   });
 
 
-  // TODO: Get upload tests to work
-  it('should upload a single recipe', async () => {
-    const componentSpy = spyOn(instance, 'handleUpload').and.callThrough();
-    const uploadSpy = spyOn(instance, 'beforeUpload').and.callThrough();
-    // const uploader = debugElement.query(By.directive(NzUploadBtnComponent)).nativeElement;
-    pageObject = new NzUploadPageObject();
-    instance.beforeUpload()fileList= [{
-      file: [new File(['(⌐□_□)'], 'mybeer.xml', { type: 'application/xml' })]
-    ]
-    const uploader = component.getAllByRole('button', { name: 'Select File' })[0];
-    // const uploader = screen.getByText('Click or drag file to this area to upload')
-    //   .closest('input');
-    fireEvent.change(uploader, {
-      target: {
-        file: [new File(['(⌐□_□)'], 'mybeer.xml', { type: 'application/xml' })]
-      }
-    });
-    console.log(uploader);
-    userEvent.click(screen.getByRole('button', { name: 'Upload' }));
-    console.log(fixture.componentInstance.fileList);
-    console.log(uploader);
-    expect(componentSpy).toHaveBeenCalled();
-    expect(uploadSpy).toHaveBeenCalled();
+  it('should upload a selected recipe file and refresh recipes on success', async () => {
+    const file = Object.assign(
+      new File(['recipe data'], 'mybeer.xml', { type: 'application/xml' }),
+      { uid: 'recipe-file' }
+    ) as unknown as NzUploadFile;
+    const store = TestBed.inject(Store);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    expect(instance.beforeUpload(file as NzUploadFile)).toBeFalse();
+    fixture.detectChanges();
+    const uploadButton = component.getByRole('button', { name: 'Start Upload' }) as HTMLButtonElement;
+    expect(uploadButton.disabled).toBeFalse();
+
+    await fireEvent.click(uploadButton);
+    expect(instance.uploading).toBeTrue();
+
+    const request = http.expectOne(environment.recipeUploadApiUrl);
+    expect(request.request.method).toBe('POST');
+    const formData = request.request.body as FormData;
+    expect(formData.get('user')).toBe('user');
+    expect((formData.get('files') as File).name).toBe('mybeer.xml');
+
+    request.flush({});
+
+    expect(messageService.success).toHaveBeenCalledWith('All Recipe file(s) have been uploaded');
+    expect(dispatchSpy).toHaveBeenCalledWith(jasmine.any(LoadRecipes));
+    expect(instance.uploading).toBeFalse();
+    expect(instance.fileList).toEqual([]);
   });
 
-  // it('should navigate to the list of recipes', async () => {
-  //   const componentSpy = spyOn(instance, 'gotoRecipes').and.callThrough();
-  //   await userEvent.click(screen.getByRole('button', { name: 'View Recipes' }));
-  //   expect(componentSpy).toHaveBeenCalled();
-  //   expect(location.path()).toBe('/main/recipes');
-  // });
 });

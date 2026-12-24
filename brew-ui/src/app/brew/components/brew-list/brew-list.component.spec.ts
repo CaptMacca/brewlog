@@ -1,21 +1,21 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BrewListComponent } from '@app/brew/components/brew-list/brew-list.component'
-import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular'
-import { Location } from '@angular/common'
-import { DebugElement } from '@angular/core'
-import { UiModule } from '@app/common/ui/ui.module'
-import { HttpClientModule } from '@angular/common/http'
-import { BrewService } from '@app/brew/services/brew.service'
-import { MeasurementService } from '@app/brew/services/measurement.service'
-import { BrewResolverService } from '@app/brew/services/brew-resolver.service'
-import { AuthService } from '@app/auth/services/auth.service'
-import { mockAuthService, MockAuthState, MockRecipeService, MockRecipeState } from '@app/recipe/spec/mock.recipe.components'
-import { NgxsModule, Store } from '@ngxs/store'
-import { BrewDetailComponent } from '@app/brew/components/brew-detail/brew-detail.component'
-import { RecipeService } from '@app/recipe/services/recipe.service'
-import { mockBrew, mockBrews, MockBrewService, MockBrewState } from '@app/brew/spec/mock.brews.components'
-import { RouterTestingModule } from '@angular/router/testing'
+import { BrewListComponent } from '@app/brew/components/brew-list/brew-list.component';
+import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
+import { Location } from '@angular/common';
+import { DebugElement } from '@angular/core';
+import { UiModule } from '@app/common/ui/ui.module';
+import { HttpClientModule } from '@angular/common/http';
+import { BrewService } from '@app/brew/services/brew.service';
+import { MeasurementService } from '@app/brew/services/measurement.service';
+import { BrewResolverService } from '@app/brew/services/brew-resolver.service';
+import { AuthService } from '@app/auth/services/auth.service';
+import { mockAuthService, MockAuthState, MockRecipeService, MockRecipeState } from '@app/recipe/spec/mock.recipe.components';
+import { NgxsModule, Store } from '@ngxs/store';
+import { BrewDetailComponent } from '@app/brew/components/brew-detail/brew-detail.component';
+import { RecipeService } from '@app/recipe/services/recipe.service';
+import { mockBrew, mockBrews, MockBrewService, MockBrewState } from '@app/brew/spec/mock.brews.components';
+import { RouterTestingModule } from '@angular/router/testing';
 import userEvent from '@testing-library/user-event';
 import { BrewAddComponent } from '@app/brew/components/brew-add/brew-add.component';
 
@@ -69,7 +69,7 @@ describe('BrewListComponent', () => {
     ],
   }
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     component = await render(BrewListComponent, renderOptions)
     fixture = component.fixture
     instance = fixture.componentInstance as BrewListComponent
@@ -95,9 +95,9 @@ describe('BrewListComponent', () => {
 
   it('should enable delete btn when row checked', async() => {
     const delBtn = component.getByRole('button', { name: 'Delete Selected' })
-    const checkBoxes = component.getAllByRole('checkbox')
+    const checkBoxes = component.getAllByRole('checkbox');
     expect(delBtn.closest('button').disabled).toBeTrue()
-    userEvent.click(checkBoxes[1])
+    await fireEvent.click(checkBoxes[1])
     expect(delBtn.closest('button').disabled).toBeFalse()
   })
 
@@ -106,29 +106,29 @@ describe('BrewListComponent', () => {
     const checkBoxes = component.getAllByRole('checkbox')
     expect(delBtn.closest('button').disabled).toBeTrue()
     // check
-    userEvent.click(checkBoxes[1])
+    await fireEvent.click(checkBoxes[1])
     // uncheck
-    userEvent.click(checkBoxes[1])
+    await fireEvent.click(checkBoxes[1])
     expect(delBtn.closest('button').disabled).toBeTrue()
   })
 
   it('should trigger refresh when refresh button clicked', async() => {
     const refreshSpy = spyOn(instance, 'refresh').and.callThrough()
-    userEvent.click(component.getByRole('button', { name: 'Refresh' }))
+    await userEvent.click(component.getByRole('button', { name: 'Refresh' }))
     expect(refreshSpy).toHaveBeenCalled()
   })
 
   it('should delete selected brews', async() => {
     const clickSpy = spyOn(instance, 'check').and.callThrough()
     const confirmSpy = spyOn(instance, 'confirm').and.callThrough()
-    await userEvent.click(component.getAllByRole('checkbox')[2])
+    await fireEvent.click(component.getAllByRole('checkbox')[2])
     await userEvent.click(component.getByText('Delete Selected').closest('button'))
     expect(clickSpy).toHaveBeenCalledTimes(1)
     expect(confirmSpy).toHaveBeenCalledTimes(1)
     // Wait for the confirm dialog to appear, call screen since launched in cdk
     await screen.findByRole('dialog')
     const yesBtn = await screen.findByRole('button', { name: 'Yes'})
-    fireEvent.click(yesBtn)
+    await fireEvent.click(yesBtn)
   })
 
   it('should navigate to add brew when btn clicked', async() => {

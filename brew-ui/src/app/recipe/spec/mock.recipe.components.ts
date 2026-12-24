@@ -107,7 +107,7 @@ export class MockRecipeService extends RecipeService {
 
   getRecipe(id: number): Observable<Recipe> {
     return of(mockRecipe);
-  };
+  }
 
   getRecipes(username: string): Observable<Recipe[]> {
     return of(mockRecipes);
@@ -120,11 +120,11 @@ export class MockRecipeService extends RecipeService {
   updateRecipeRating(updateRating: RecipeRating): Observable<Recipe> {
     mockRecipe.rating = updateRating.rating
     return of(mockRecipe);
-  };
+  }
 
   deleteRecipe(recipe: Recipe) {
     return of(new HttpResponse({ status: 204 }));
-  };
+  }
 }
 
 @Injectable()

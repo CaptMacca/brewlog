@@ -82,7 +82,7 @@ registerLocaleData(en);
     AppRoutingModule,
     FontAwesomeModule,
     NgxsStoragePluginModule.forRoot({
-      key: 'auth',
+      keys: ['auth'],
       storage: StorageOption.SessionStorage
     }),
     NgxsModule.forRoot([AuthState, UserState], {

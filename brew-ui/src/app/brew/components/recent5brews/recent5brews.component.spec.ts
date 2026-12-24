@@ -1,4 +1,4 @@
-import { render, RenderResult, within } from '@testing-library/angular';
+import { fireEvent, render, RenderResult, within } from '@testing-library/angular';
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DebugElement } from '@angular/core';
@@ -85,7 +85,7 @@ describe('Recent5BrewsComponent', () => {
   it('should navigate to selected brew', async() => {
     const componentSpy = spyOn(instance, 'viewBrew').and.callThrough();
     const links = component.getAllByRole('link');
-    await userEvent.click(links[0]);
+    await fireEvent.click(links[0]);
     expect(componentSpy).toHaveBeenCalled();
     expect(location.path()).toEqual('/main/brews/' + mockBrews[0].id);
   });

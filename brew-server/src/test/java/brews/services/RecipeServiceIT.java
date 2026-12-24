@@ -8,8 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -22,7 +21,8 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 @SpringBootTest
 @Transactional
@@ -89,7 +89,7 @@ public class RecipeServiceIT {
     public void testUpdateRecipe() {
         Recipe recipe = recipeService.getRecipeById(1L);
         recipe.setName("Updated Recipe");
-        Recipe updatedRecipe = recipeService.updateRecipe(1L, recipe);
+        Recipe updatedRecipe = recipeService.updateRecipe(1L, recipe, recipe.getUser());
         assertThat(updatedRecipe.getName()).isEqualTo("Updated Recipe");
     }
 
@@ -134,7 +134,8 @@ public class RecipeServiceIT {
     public void testUpdateRecipeWithNoRecipe() {
         Recipe recipe = new Recipe();
         recipe.setId(3L);
-        assertThatExceptionOfType(RecipeEntityNotFoundException.class).isThrownBy(() -> recipeService.updateRecipe(3L, recipe));
+        assertThatExceptionOfType(RecipeEntityNotFoundException.class)
+          .isThrownBy(() -> recipeService.updateRecipe(3L, recipe, null));
     }
 
     @Test

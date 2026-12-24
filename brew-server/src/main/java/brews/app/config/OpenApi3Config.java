@@ -7,6 +7,10 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.annotations.servers.Server;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * OpenApi3Config is a configuration class that sets up OpenAPI 3 documentation for the application.
+ * It defines the API information, server URL, and security scheme for JWT authentication.
+ */
 @Configuration
 @OpenAPIDefinition(
   info = @Info(title = "Brews Api", version = "v1"),

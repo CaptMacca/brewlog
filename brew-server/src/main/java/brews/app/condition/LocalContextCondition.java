@@ -6,6 +6,10 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 
 import java.util.Arrays;
 
+/**
+ * LocalContextCondition is a custom condition that checks if the application is running in a local environment.
+ * It evaluates the active profiles and returns true if any of the profiles are "local", "test", or "IT".
+ */
 public class LocalContextCondition implements Condition {
     @Override
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {

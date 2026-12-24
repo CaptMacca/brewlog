@@ -3,9 +3,11 @@ package brews.app.presentation.rest.controllers;
 import brews.app.presentation.dto.recipe.RecipeDto;
 import brews.app.presentation.rest.exceptionhandler.BrewsControllerExceptionHandler;
 import brews.domain.Recipe;
+import brews.domain.User;
 import brews.services.exceptions.BrewEntityNotFoundException;
 import brews.domain.mapper.RecipeMapper;
 import brews.services.RecipeService;
+import brews.services.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,8 @@ public class RecipeControllerTest {
     RecipeService recipeService;
     @Mock
     RecipeMapper recipeMapper;
+    @Mock
+    UserService userService;
 
     private MockMvc mockMvc;
 
@@ -41,7 +45,7 @@ public class RecipeControllerTest {
     public void setUp() {
         MockitoAnnotations.initMocks(this);
 
-        RecipeController recipeController = new RecipeController(recipeService,recipeMapper);
+        RecipeController recipeController = new RecipeController(recipeService, userService, recipeMapper);
         objectMapper = new ObjectMapper();
         mockMvc = MockMvcBuilders.standaloneSetup(recipeController)
                 .setControllerAdvice(new BrewsControllerExceptionHandler())
@@ -158,8 +162,10 @@ public class RecipeControllerTest {
         Recipe recipe = new Recipe();
         recipe.setId(id);
         recipe.setName(recipeName);
+        User user = new User();
 
-        when(recipeService.updateRecipe(anyLong(), any(Recipe.class))).thenReturn(recipe);
+        when(userService.getCurrentUserDetails()).thenReturn(user);
+        when(recipeService.updateRecipe(anyLong(), any(Recipe.class), any(User.class))).thenReturn(recipe);
         when(recipeMapper.toRecipeDto(any(Recipe.class))).thenReturn(recipeDto);
         when(recipeMapper.toRecipe(any(RecipeDto.class))).thenReturn(recipe);
 
@@ -173,7 +179,7 @@ public class RecipeControllerTest {
                 .andExpect(jsonPath("$.id", is(1)))
                 .andExpect(jsonPath("$.name", is("mock")));
 
-        verify(recipeService, times(1)).updateRecipe(anyLong(), any(Recipe.class));
+        verify(recipeService, times(1)).updateRecipe(anyLong(), any(Recipe.class), any(User.class));
     }
 
     @Test
@@ -189,10 +195,12 @@ public class RecipeControllerTest {
         Recipe recipe = new Recipe();
         recipe.setId(id);
         recipe.setName(name);
+        User user = new User();
 
         ObjectMapper objectMapper = new ObjectMapper();
 
-        when(recipeService.updateRecipe(anyLong(), any(Recipe.class))).thenThrow(new BrewEntityNotFoundException());
+        when(userService.getCurrentUserDetails()).thenReturn(user);
+        when(recipeService.updateRecipe(anyLong(), any(Recipe.class), any(User.class))).thenThrow(new BrewEntityNotFoundException());
         when(recipeMapper.toRecipeDto(any(Recipe.class))).thenReturn(recipeDto);
         when(recipeMapper.toRecipe(any(RecipeDto.class))).thenReturn(recipe);
 
@@ -203,7 +211,7 @@ public class RecipeControllerTest {
                 .andExpect(status().isNotFound());
 
         //Then
-        verify(recipeService, times(1)).updateRecipe(anyLong(), any(Recipe.class));
+        verify(recipeService, times(1)).updateRecipe(anyLong(), any(Recipe.class), any(User.class));
     }
 
     @Test

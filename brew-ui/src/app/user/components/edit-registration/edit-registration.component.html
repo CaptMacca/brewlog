@@ -8,7 +8,7 @@
         <a>Edit Registration</a>
       </nz-breadcrumb-item>
     </nz-breadcrumb>
-    <nz-page-header-title>Update Registration for user: {{username$ | async | upperfirst}}</nz-page-header-title>
+    <nz-page-header-title>Update Registration for user: {{username$ | async | ucwords}}</nz-page-header-title>
     <nz-page-header-extra>
       <button nz-button (click)="save()" [disabled]="!form.dirty  || !form.valid || (saving$ | async)" [nzLoading]="saving$ | async">Save</button>
       <button nz-button (click)="reset()" [disabled]="!form.dirty  || !form.valid || (saving$ | async)" >Reset</button>
@@ -20,7 +20,7 @@
       <form nz-form [formGroup]="form" novalidate>
         <!-- First Name -->
         <nz-form-item>
-          <nz-form-label [nzSm]="6" [nzXs]="24" nzFor="firstName" nzRequired>First Name</nz-form-label>
+          <nz-form-label [nzSm]="6" [nzXs]="24" nzFor="firstName" nzRequired="true">First Name</nz-form-label>
           <nz-form-control [nzSm]="14" [nzXs]="24" [nzErrorTip]="firstNameErrorTpl">
             <input nz-input formControlName="firstName" id="firstName" type="text"/>
             <ng-template #firstNameErrorTpl>
@@ -33,7 +33,7 @@
 
         <!-- Surname -->
         <nz-form-item>
-          <nz-form-label [nzSm]="6" [nzXs]="24" nzFor="surname" nzRequired>Surname</nz-form-label>
+          <nz-form-label [nzSm]="6" [nzXs]="24" nzFor="surname" nzRequired="true">Surname</nz-form-label>
           <nz-form-control [nzSm]="14" [nzXs]="24" [nzErrorTip]="surnameErrorTpl">
             <input nz-input formControlName="surname" id="surname" type="text"/>
             <ng-template #surnameErrorTpl>
@@ -46,7 +46,7 @@
 
         <!-- Email -->
         <nz-form-item>
-          <nz-form-label [nzSm]="6" [nzXs]="24" nzFor="email" nzRequired>Email</nz-form-label>
+          <nz-form-label [nzSm]="6" [nzXs]="24" nzFor="email" nzRequired="true">Email</nz-form-label>
           <nz-form-control [nzSm]="14" [nzXs]="24" [nzErrorTip]="emailErrorTpl">
             <input nz-input formControlName="email" id="email" type="email"/>
             <ng-template #emailErrorTpl>

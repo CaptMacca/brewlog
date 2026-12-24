@@ -107,7 +107,7 @@ describe('RecipeListComponent', () => {
     const delBtn = component.getByRole('button', { name: 'Delete Selected' })
     const checkBoxes = component.getAllByRole('checkbox')
     expect(delBtn.closest('button').disabled).toBeTrue()
-    userEvent.click(checkBoxes[1])
+    await fireEvent.click(checkBoxes[1])
     expect(delBtn.closest('button').disabled).toBeFalse()
   })
 
@@ -116,9 +116,9 @@ describe('RecipeListComponent', () => {
     const checkBoxes = component.getAllByRole('checkbox')
     expect(delBtn.closest('button').disabled).toBeTrue()
     // check
-    userEvent.click(checkBoxes[1])
+    await fireEvent.click(checkBoxes[1])
     // uncheck
-    userEvent.click(checkBoxes[1])
+    await fireEvent.click(checkBoxes[1])
     expect(delBtn.closest('button').disabled).toBeTrue()
   });
 
@@ -131,7 +131,7 @@ describe('RecipeListComponent', () => {
   it('should delete selected recipes', async() => {
     const clickSpy = spyOn(instance, 'check').and.callThrough()
     const confirmSpy = spyOn(instance, 'confirm').and.callThrough()
-    await userEvent.click(component.getAllByRole('checkbox')[2])
+    await fireEvent.click(component.getAllByRole('checkbox')[2])
     await userEvent.click(component.getByText('Delete Selected').closest('button'))
     expect(clickSpy).toHaveBeenCalledTimes(1)
     expect(confirmSpy).toHaveBeenCalledTimes(1)

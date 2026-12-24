@@ -8,11 +8,20 @@ spring:
 #    driver-class-name: org.h2.Driver
 
    jpa:
+     hibernate:
+       ddl-auto: validate
+       naming:
+         implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
      show-sql: true
-#     database: h2
-#     properties:
-#       hibernate:
-#         dialect: org.hibernate.dialect.H2Dialect
+     database: postgresql
+     properties:
+       hibernate:
+         dialect: org.hibernate.dialect.PostgreSQLDialect
+         jdbc:
+           lob:
+             non_contextual_creation: true
+
+
 
 brews:
   app:

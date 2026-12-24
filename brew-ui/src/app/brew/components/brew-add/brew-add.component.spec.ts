@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { BrewAddComponent } from '@app/brew/components/brew-add/brew-add.component';
-import { render, RenderResult, screen, within } from '@testing-library/angular';
+import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
 import { Location } from '@angular/common';
 import { DebugElement } from '@angular/core';
 import { BrewService } from '@app/brew/services/brew.service';
@@ -95,23 +95,23 @@ describe('BrewAddComponent', () => {
     expect(component).toBeTruthy()
   })
 
-  it('should enable next button when recipe is selected on page 1', () => {
+  it('should enable next button when recipe is selected on page 1', async () => {
     const nextBtn = component.getByRole('button', { name: 'Next' })
     const prevBtn = component.getByRole('button', { name: 'Prev' })
     const checkBoxes = component.getAllByRole('checkbox')
     expect(nextBtn.closest('button').disabled).toBeTrue()
-    userEvent.click(checkBoxes[0])
+    await fireEvent.click(checkBoxes[0])
     expect(nextBtn.closest('button').disabled).toBeFalse()
     expect(prevBtn.closest('button').disabled).toBeTrue()
   })
 
-  it('should disable next button when recipe is unselected on page 1', () => {
+  it('should disable next button when recipe is unselected on page 1', async () => {
     const nextBtn = component.getByRole('button', { name: 'Next' })
     const prevBtn = component.getByRole('button', { name: 'Prev' })
     const checkBoxes = component.getAllByRole('checkbox')
-    userEvent.click(checkBoxes[0])
+    await fireEvent.click(checkBoxes[0])
     expect(nextBtn.closest('button').disabled).toBeFalse()
-    userEvent.click(checkBoxes[0])
+    await fireEvent.click(checkBoxes[0])
     expect(nextBtn.closest('button').disabled).toBeTrue()
     expect(prevBtn.closest('button').disabled).toBeTrue()
   })
